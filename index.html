@@ -46,6 +46,7 @@ main{padding:0 16px calc(110px + env(safe-area-inset-bottom))}
 .g-lo i{background:#2563eb}.g-ok i{background:#16a34a}.g-hi i{background:#dc2626}
 .g-lo .v b{color:#2563eb}.g-ok .v b{color:#16a34a}.g-hi .v b{color:#dc2626}
 .hsec{padding:12px 14px}.hsec .goal{margin-top:0;padding-top:0;border-top:0}
+.tip.close .dk{margin-top:8px;padding-top:7px;border-top:1px solid color-mix(in srgb,currentColor 12%,transparent)}.tip.close .dk b{display:inline;margin-right:6px;text-transform:none;letter-spacing:0;font-size:13px;color:inherit}.tip.close .dk span{display:block}.tip.close .dk small{display:block;opacity:.7}.tip.close .dw{margin-top:6px;font-size:12px}
 .tip{margin-top:10px;padding:9px 11px;border-radius:10px;background:color-mix(in srgb,#f59e0b 14%,transparent);font-size:13px;line-height:1.4}
 .tip b{display:block;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin-bottom:2px}
 @media (prefers-color-scheme:dark){.gr .bar i.pas{background:#1e5bb8}.g-lo i{background:#60a5fa}.g-ok i{background:#4ade80}.g-hi i{background:#f87171}.g-lo .v b{color:#60a5fa}.g-ok .v b{color:#4ade80}.g-hi .v b{color:#f87171}}
@@ -389,8 +390,41 @@ function healthHTML(c,list){if(!c)return'';
     const g=num(c[ck]),p=s/g,cl=typ==='max'?(p>1?'g-hi':'g-ok'):(p<1?'g-lo':'g-ok');
     const f=x=>u===' g'?(x<10?String(Math.round(x*10)/10).replace('.',','):Math.round(x)):Math.round(x);
     return `<div class="gr ${cl}"><span class="nm">${n}</span><span class="bar"><i style="width:${Math.min(100,Math.round(p*100))}%"></i></span><span class="v"><b>${miss?'≈':''}${f(s)}</b> ${typ==='max'?'≤':'/'} ${f(g)}${u}</span></div>`}).join('');
-  const tip=c.wskazowka?`<div class="tip"><b>Na dziś</b>${esc(String(c.wskazowka))}</div>`:'';
+  const tip='';/* tekstowa wskazówka trenera zastąpiona przez „Domknij dzień” (30.11.2026) */
   return rows||tip?`<div class="goal">${rows?`<div class="goal-h"><span>Zdrowie</span></div>${rows}`:''}${tip}</div>`:''}
+
+/* ---------- domknięcie dnia: ile zostało i czym to domknąć (zestawy z nawyków Łukasza, listopad 2026) ---------- */
+const DOMK=[
+  {n:'Skyr z bananem i miodem',it:[['01f6935e-4bad-4423-a598-f416dc964a20',200],['g-banan',120],['g-miod',15]]},
+  {n:'Twaróg z dżemem i bananem',it:[['578205ed-19be-4e7c-a25a-32ea9c6e86ce',150],['e642c95f-6569-48db-9e5f-0868306b7937',40],['g-banan',120]]},
+  {n:'Kaszka manna na mleku z bananem',it:[['39593943-1c9a-416e-a06f-9380117ba1c4',300],['c641b564-f07b-4ce4-8682-8e270f218c0c',50],['g-banan',120],['g-miod',10]]},
+  {n:'Owsianka na mleku z bananem',it:[['39593943-1c9a-416e-a06f-9380117ba1c4',250],['5c7e8917-f950-43b5-9f5d-92b8be9b0a40',50],['g-banan',120]]},
+  {n:'Sok, banan i daktyle',it:[['dce7a7f4-b515-4f72-bb54-0eb7b93fcbcd',250],['g-banan',120],['0b105819-b232-4f10-a7bd-2f07999c9ca7',30]]},
+  {n:'Chickpea cakes z masłem orzechowym i dżemem',it:[['b0041e16-82ea-4702-906d-41b501be60a8',24],['ddc82816-ac20-4a74-9f67-b1ba0aeaecac',15],['e642c95f-6569-48db-9e5f-0868306b7937',30]]},
+  {n:'Skyr waniliowy z daktylami',it:[['86745254-9a98-42ea-af0a-7a4c15105e38',200],['0b105819-b232-4f10-a7bd-2f07999c9ca7',30]]},
+  {n:'Łosoś z ziemniakami',kol:1,it:[['g-losos-swiezy',150],['g-ziemniaki-surowe',350],['g-oliwa-z-oliwek',5]]}];
+function sumK(list,k){let s=0;list.forEach(e=>{let v=val(e[k]);if(v==null){const it=findItem(e.typ,e.ref_id);if(it&&num(e.ilosc_g)>0)v=calc(per100(it),num(e.ilosc_g))[k]}s+=v||0});return s}
+function closeHTML(c,list,T,closed){if(!c||!(num(c.kcal)>0)||closed||!list.length)return'';
+  const R={kcal:num(c.kcal)-T.kcal,b:num(c.bialko)-T.b,w:num(c.wegle)-T.w,t:num(c.tluszcz)-T.t},
+    nasL=num(c.nasycone_max)>0?num(c.nasycone_max)-sumK(list,'nasycone'):99,solL=num(c.sol_max)>0?num(c.sol_max)-sumK(list,'sol'):99;
+  const r0=x=>Math.round(x);
+  const head=`Zostało: <b>${r0(Math.max(0,R.kcal))} kcal</b> · B ${r0(Math.max(0,R.b))} · W ${r0(Math.max(0,R.w))} · T ${r0(Math.max(0,R.t))} g`;
+  if(R.kcal<120){const ov=-R.kcal;return `<div class="tip close"><b>Domknięcie dnia</b>${ov>150?`Kalorie ponad cel o ${r0(ov)} kcal – na dziś wystarczy.`:'Dzień domknięty – kalorie w celu.'}${R.b>20?` Brakuje jeszcze ok. ${r0(R.b)} g białka: skyr lub twaróg chudy bez dodatków.`:''}</div>`}
+  const P=id=>prodIdx.get(id)||GEN_BY_ID.get(id);
+  const opts=[];
+  DOMK.forEach(z=>{if(z.kol&&R.kcal<700)return;const items=z.it.map(([id,g])=>{const p=P(id);return p?{p,g,q:per100(asItem(p,'produkt'))}:null});if(items.some(x=>!x))return;
+    let best=null;const kmax=z.kol?1.26:1.76;for(let k=0.5;k<=kmax;k+=0.25){const m={kcal:0,b:0,w:0,t:0,n:0,s:0};
+      items.forEach(x=>{const g=x.g*k,f=v=>num(v)*g/100;m.kcal+=f(x.q.kcal);m.b+=f(x.q.bialko);m.w+=f(x.q.wegle);m.t+=f(x.q.tluszcz);m.n+=f(x.q.nasycone);m.s+=f(x.q.sol)});
+      const d=(a,b,s)=>((a-b)/s)**2;
+      let e=d(R.kcal,m.kcal,250)+(R.w>0?d(R.w,m.w,35):(m.w/35)**2*.5)+(R.b>0?d(R.b,m.b,20):0)+(m.t>Math.max(0,R.t)+5?((m.t-Math.max(0,R.t)-5)/5)**2:0)+(m.b>Math.max(0,R.b)+20?((m.b-Math.max(0,R.b)-20)/30)**2:0);
+      if(m.kcal>R.kcal+150)e+=((m.kcal-R.kcal-150)/100)**2*3;if(m.n>nasL)e+=((m.n-nasL)/2)**2;if(m.s>solL)e+=((m.s-solL)/.5)**2;
+      if(!best||e<best.e)best={e,k,m}}
+    opts.push({z,items,...best})});
+  opts.sort((a,b)=>a.e-b.e);
+  const rows=opts.slice(0,3).map(o=>{const gr=o.items.map(x=>{const g=x.g*o.k;return `${esc(String(x.p.nazwa).split(' (')[0])} ${g>=60?Math.round(g/10)*10:Math.round(g/5)*5} g`}).join(', ');
+    return `<div class="dk"><b>${esc(o.z.n)}</b><span>${gr}</span><small>≈ ${r0(o.m.kcal)} kcal · B ${r0(o.m.b)} · W ${r0(o.m.w)} · T ${r0(o.m.t)}${R.kcal-o.m.kcal>200?` · zostanie ok. ${Math.round((R.kcal-o.m.kcal)/10)*10} kcal`:''}</small></div>`}).join('');
+  const warn=[nasL<3?'limit nasyconych prawie wyczerpany – bez sera, masła i jajek':'',solL<1?'sól prawie w limicie – bez pieczywa i serów':''].filter(Boolean).join('; ');
+  return `<div class="tip close"><b>Domknij dzień</b>${head}${warn?`<div class="dw">⚠ ${warn}</div>`:''}${rows}</div>`}
 
 /* ---------- suplementy i leki ---------- */
 function saveSupl(){const lim=addDays(today(),-60);for(const d in suplLog)if(d<lim)delete suplLog[d];LS.set('suplLog',suplLog)}
@@ -465,7 +499,7 @@ function renderDay(){
   const fl=ml=>String(Math.round(ml/100)/10).replace('.',',');
   const CH=celeCache[curDate];
   const X=k=>{let s=0,miss=0;list.forEach(e=>{let v=val(e[k]);if(v==null){const it=findItem(e.typ,e.ref_id);if(it&&num(e.ilosc_g)>0)v=calc(per100(it),num(e.ilosc_g))[k]}if(v==null)miss++;else s+=v});return (miss&&list.length?'≥':'')+fv(s)};
-  $$('#sum').innerHTML=`<div class="sum hsec">${goalHTML(CH,{...T,wd:S('woda_g'),pl:S('plyn_ml'),al:S('alkohol_g')})}</div>`;
+  $$('#sum').innerHTML=`<div class="sum hsec">${goalHTML(CH,{...T,wd:S('woda_g'),pl:S('plyn_ml'),al:S('alkohol_g')})}${curDate===t?closeHTML(CH,list,T,closed):''}</div>`;
   /* zdrowie w posiłku: N nasycone, S sól, Bł błonnik (g), F foliany (µg); ≈ gdy części produktów brak danych */
   const Xm=(es,k,int)=>{let t=0,miss=0;es.forEach(e=>{let v=val(e[k]);if(v==null){const it=findItem(e.typ,e.ref_id);if(it&&num(e.ilosc_g)>0)v=calc(per100(it),num(e.ilosc_g))[k]}if(v==null){if(num(e.kcal)>0)miss++}else t+=v});
     return (miss?'≈':'')+(int?Math.round(t):String(Math.round(t*10)/10).replace('.',','))};
