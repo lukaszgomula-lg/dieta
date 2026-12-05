@@ -591,6 +591,7 @@ function groupForm(ents,edit){
     <p class="muted">W arkuszu zapisze się z datą, np. „… (${dSuffix(g0.data)})”.${edit?'':' Wszystkie składniki dostaną wspólną porę i godzinę.'}</p>
     <button class="btn primary big" id="ok">${edit?'Zapisz':'Połącz w danie'}</button>
     ${edit?`<button class="btn big" id="tm">🕒 Zmień godzinę / porę dania</button>
+    ${num(g0.grupa_udzial)>0&&num(g0.grupa_udzial)<1?`<button class="btn big" id="rs">🍽 Zjedz resztę (${Math.round(Math.max(0,num(g0.grupa_gotowe_g)-num(g0.grupa_porcja_g)))} g)</button>`:''}
     <button class="btn big" id="sv">⭐ Zapisz jako danie do powtórzenia</button>
     <button class="btn ghost big danger" id="un">Rozłącz (zostaw składniki)</button>`:''}`);
   const nameIn=$(ov,'#gn');if(!edit)setTimeout(()=>nameIn.focus(),250);
@@ -616,6 +617,20 @@ function groupForm(ents,edit){
       collapsed[pora]=false;LS.set('collapsed',collapsed)}
     ov.close();renderDay();toast(edit?'Zapisano':'Połączono w danie')};
   if(!edit)return;
+  /* reszta z garnka zjedzona innego dnia: nowa grupa z tymi samymi składnikami w proporcji reszta / całość */
+  const rsB=$(ov,'#rs');if(rsB)rsB.onclick=()=>{ov.close();const tot=num(g0.grupa_gotowe_g),rest=Math.max(0,tot-num(g0.grupa_porcja_g)),hm=nowHM();
+    const o2=sheet('Reszta: '+baseName(g0.danie_nazwa),`<p class="muted" style="margin:0">Całe danie ${Math.round(tot)} g · zjedzone wcześniej ${Math.round(num(g0.grupa_porcja_g))} g</p>
+      <label>Ile zjadłeś teraz (g)<input id="rg" inputmode="decimal" value="${r1(rest)}"></label>
+      <div class="grid2"><label>Data<input type="date" id="rd" value="${today()}"></label><label>Godzina<input type="time" id="rt" value="${hm}"></label></div>
+      <label>Pora<select id="rp">${PORY.map(p=>`<option${p===guessPora(hm)?' selected':''}>${esc(p)}</option>`).join('')}</select></label>
+      <p class="hint" id="rh" style="text-align:left"></p><button class="btn primary big" id="rok">Dodaj</button>`);
+    const fr=()=>tot>0?Math.min(1,num($(o2,'#rg').value)/tot):0;
+    const rh=()=>{const f=fr();$(o2,'#rh').textContent=`${Math.round(f*100)}% dania · składniki ${Math.round(full*f)} g · ${Math.round(fullKc*f)} kcal`};$(o2,'#rg').oninput=rh;rh();
+    $(o2,'#rt').onchange=e=>{if(e.target.value)$(o2,'#rp').value=guessPora(e.target.value)};
+    $(o2,'#rok').onclick=()=>{const f=fr();if(!(f>0))return toast('Podaj ilość');const d=$(o2,'#rd').value||today(),t=$(o2,'#rt').value||hm,pr=$(o2,'#rp').value,gid=uid();
+      ents.forEach(e=>{const r=f/U(e),u={...e,id:uid(),data:d,godzina:t,pora:pr,grupa_id:gid,ilosc_g:r1(num(e.ilosc_g)*r),grupa_udzial:Math.round(f*10000)/10000,grupa_gotowe_g:r1(tot),grupa_porcja_g:r1(f*tot),dodano:isoNow(),zmieniono:''};
+        ALLK.forEach(k=>{const v=val(e[k]);if(v!=null)u[k]=rk(k,v*r)});upsertLocal(u);enqueue('addEntry',u)});
+      o2.close();collapsed[pr]=false;LS.set('collapsed',collapsed);toast('Dodano resztę');if(d!==curDate){curDate=d;loadDay()}else renderDay()}};
   $(ov,'#tm').onclick=()=>{ov.close();batchSheet(ents,ents.map(e=>e.id),baseName(g0.danie_nazwa)+' – godzina')};
   $(ov,'#un').onclick=()=>{if(!confirm('Rozłączyć danie? Składniki zostaną jako osobne pozycje.'))return;
     apply(u=>{u.grupa_id='';u.danie_nazwa='';u.grupa_szt='';u.grupa_udzial='';u.grupa_gotowe_g='';u.grupa_porcja_g='';return u});ov.close();renderDay();toast('Rozłączono')};
