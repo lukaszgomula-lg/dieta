@@ -43,7 +43,7 @@ main{padding:0 16px calc(110px + env(safe-area-inset-bottom))}
 .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;display:flex}
 .bar i{display:block;height:100%;transition:width .3s}
 .gr .bar i.pas{background:#93c5fd}
-.gr.mass .bar i.dry,.mass-l i.dry{background:#c49a5a}.gr.mass .bar i.drk,.mass-l i.drk{background:#3b82f6}.mass-l i.pas{background:#93c5fd}
+.gr.mass .bar i.dry,.mass-l i.dry{background:#c49a5a}.gr.mass .bar i.drk,.mass-l i.drk{background:#3b82f6}.gr.mass .bar i.wf,.mass-l i.wf{background:#e3c79b}
 .mass-l{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:11.5px;color:var(--mut);margin:2px 0 2px}.mass-l i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:0}
 .g-lo i{background:#2563eb}.g-ok i{background:#16a34a}.g-hi i{background:#dc2626}
 .g-lo .v b{color:#2563eb}.g-ok .v b{color:#16a34a}.g-hi .v b{color:#dc2626}
@@ -375,8 +375,8 @@ function massHTML(list){if(!list.length)return'';
   let dry=0,wf=0,dr=0;list.forEach(e=>{const g=num(e.ilosc_g);if(!(g>0))return;const pl=groupNotDrink(e,list)?0:pv(e,'plyn_ml');
     if(pl>0){dr+=g;return}const w=Math.min(g,pv(e,'woda_g'));wf+=w;dry+=g-w});
   const tot=dry+wf+dr;if(!(tot>0))return'';const kg=x=>String(Math.round(x/100)/10).replace('.',','),pc=x=>Math.round(x/tot*100),food=dry+wf;
-  return `<div class="goal" style="margin-top:12px"><div class="gr mass"><span class="nm">Zjedzone</span><span class="bar"><i class="dry" style="width:${pc(dry)}%"></i><i class="pas" style="width:${pc(wf)}%"></i><i class="drk" style="width:${pc(dr)}%"></i></span><span class="v"><b>${kg(tot)}</b> kg</span></div>
-  <div class="mass-l"><span><i class="dry"></i>sucha masa ${kg(dry)} kg</span><span><i class="pas"></i>woda w jedzeniu ${kg(wf)} kg</span><span><i class="drk"></i>napoje ${kg(dr)} kg</span><span>stałe : płynne ${pc(food)} : ${pc(dr)}${food>0?` · jedzenie ${Math.round(wf/food*100)}% wody`:''}</span></div></div>`}
+  return `<div class="goal" style="margin-top:12px"><div class="gr mass"><span class="nm">Zjedzone</span><span class="bar"><i class="dry" style="width:${pc(dry)}%"></i><i class="wf" style="width:${pc(wf)}%"></i><i class="drk" style="width:${pc(dr)}%"></i></span><span class="v"><b>${kg(tot)}</b> kg</span></div>
+  <div class="mass-l"><span><i class="dry"></i>sucha masa ${kg(dry)} kg</span><span><i class="wf"></i>woda w jedzeniu ${kg(wf)} kg</span><span><i class="drk"></i>napoje ${kg(dr)} kg</span><span>stałe : płynne ${pc(food)} : ${pc(dr)}${food>0?` · jedzenie ${Math.round(wf/food*100)}% wody`:''}</span></div></div>`}
 
 function goalHTML(c,T){const has=!!(c&&(num(c.kcal)>0||num(c.woda_ml)>0));c=c||{};
   const R=[['Kalorie','kcal',T.kcal,'',.93,1.05],['Białko','bialko',T.b,' g',.9,1.1],['Tłuszcz','tluszcz',T.t,' g',.9,1.1],['Węglow.','wegle',T.w,' g',.9,1.1],['Woda łącznie','woda_ml',T.wd||0,' l',.9,1.35]];
