@@ -43,7 +43,7 @@ main{padding:0 16px calc(110px + env(safe-area-inset-bottom))}
 .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;display:flex}
 .bar i{display:block;height:100%;transition:width .3s}
 .gr .bar i.pas{background:#93c5fd}
-.gr.mass .bar i.dry,.mass-l i.dry{background:#c49a5a}.gr.mass .bar i.drk,.mass-l i.drk{background:#3b82f6}.gr.mass .bar i.wf,.mass-l i.wf{background:#e3c79b}
+.gr.mass .bar i.dry,.mass-l i.dry{background:#c49a5a}.gr .bar i.drk,.mass-l i.drk{background:#3b82f6}.gr .bar i.wf,.mass-l i.wf{background:#e3c79b}
 .mass-l{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:11.5px;color:var(--mut);margin:2px 0 2px}.mass-l i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:0}
 .g-lo i{background:#2563eb}.g-ok i{background:#16a34a}.g-hi i{background:#dc2626}
 .g-lo .v b{color:#2563eb}.g-ok .v b{color:#16a34a}.g-hi .v b{color:#dc2626}
@@ -385,7 +385,7 @@ function goalHTML(c,T){const has=!!(c&&(num(c.kcal)>0||num(c.woda_ml)>0));c=c||{
     if(!(g>0))return `<div class="gr"><span class="nm">${n}</span><span class="bar nb"></span><span class="v"><b>${f(v,u)}</b>${u}</span></div>`;
     const p=v/g,cl=p<lo?'g-lo':p>hi?'g-hi':'g-ok',w=x=>Math.max(0,Math.min(100,Math.round(x*100)));
     /* woda: pełny kolor = płyny wypite, jasnoniebieski = woda z jedzenia (pasywna) */
-    const bar=k==='woda_ml'?`<i style="width:${w(Math.min(p,1)*Math.min(1,(T.pl||0)/(v||1)))}%"></i><i class="pas" style="width:${w(Math.min(p,1)*(1-Math.min(1,(T.pl||0)/(v||1))))}%"></i>`:`<i style="width:${w(Math.min(p,1))}%"></i>`;
+    const bar=k==='woda_ml'?`<i class="drk" style="width:${w(Math.min(p,1)*Math.min(1,(T.pl||0)/(v||1)))}%"></i><i class="wf" style="width:${w(Math.min(p,1)*(1-Math.min(1,(T.pl||0)/(v||1))))}%"></i>`:`<i style="width:${w(Math.min(p,1))}%"></i>`;
     return `<div class="gr ${cl}"><span class="nm">${n}</span><span class="bar">${bar}</span><span class="v"><b>${f(v,u)}</b> / ${f(g,u)}${u}</span></div>`}).join('');
   const typ=c.typ_dnia?esc(String(c.typ_dnia)):'',uw=c.uwaga?' · '+esc(String(c.uwaga)):'',al=T.al>0?`<span>Alkohol ${fv(T.al)} g</span>`:'';
   return `<div class="goal"><div class="goal-h"><span>${has?'Cel dnia'+(typ?' · '+typ:'')+uw:'Brak celu dnia – ustala trener'}</span>${al}</div>${rows}</div>`}
